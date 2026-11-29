@@ -1,41 +1,16 @@
-<AssignMessage name="AM-ListArtists">
-  <Set>
-    <StatusCode>200</StatusCode>
-    <Payload contentType="application/json">[{"id":"1","name":"Daft Punk"},{"id":"2","name":"Air"}]</Payload>
-  </Set>
-  <AssignTo createNew="false" type="response"/>
-</AssignMessage>
+En complément, un peu d'info sur le MCP natif (le cas 2 du slide), que j'ai testé ce week-end sur notre Hybrid.
 
-<AssignMessage name="AM-CreateArtist">
-  <Set>
-    <StatusCode>201</StatusCode>
-    <Payload contentType="application/json">{"id":"3","name":"New artist"}</Payload>
-  </Set>
-  <AssignTo createNew="false" type="response"/>
-</AssignMessage>
+Le slide n'est plus à jour sur ce point : le MCP natif est maintenant disponible en Hybrid, et le MCP server ne tourne pas chez Google mais dans notre cluster.
 
-<AssignMessage name="AM-ShowArtist">
-  <Set>
-    <StatusCode>200</StatusCode>
-    <Payload contentType="application/json">{"id":"1","name":"Daft Punk"}</Payload>
-  </Set>
-  <AssignTo createNew="false" type="response"/>
-</AssignMessage>
+Ce qui est nouveau en archi :
+- Une nouvelle brique dans le runtime Hybrid : le MCP server, à côté des composants Apigee existants.
+- Un proxy MCP généré par Apigee à partir de la spec OpenAPI d'une API REST : chaque opération de la spec devient un tool MCP, sans développement.
 
-<Flows>
-  <Flow name="listArtists">
-    <Condition>(proxy.pathsuffix MatchesPath "/artists") and (request.verb = "GET")</Condition>
-    <Request/>
-    <Response><Step><Name>AM-ListArtists</Name></Step></Response>
-  </Flow>
-  <Flow name="createArtist">
-    <Condition>(proxy.pathsuffix MatchesPath "/artists") and (request.verb = "POST")</Condition>
-    <Request/>
-    <Response><Step><Name>AM-CreateArtist</Name></Step></Response>
-  </Flow>
-  <Flow name="showArtistByUsername">
-    <Condition>(proxy.pathsuffix MatchesPath "/artists/*") and (request.verb = "GET")</Condition>
-    <Request/>
-    <Response><Step><Name>AM-ShowArtist</Name></Step></Response>
-  </Flow>
-</Flows>
+Le routage du trafic :
+client MCP → ingress → proxy MCP → MCP server (dans le cluster) → retour par l'ingress → proxy REST existant → backend
+
+Ce que ça permet : exposer nos API REST en MCP à partir de leurs specs, sans toucher aux API. Elles gardent leurs proxies et leur gouvernance (sécurité, quotas).
+
+À noter :
+- Aujourd'hui c'est du MCP stateful. La 1.17.4 ajoute le stateless, le nouveau standard MCP.
+- Les MCP et leurs tools remontent dans API hub, à côté des API REST (fonction en preview).
