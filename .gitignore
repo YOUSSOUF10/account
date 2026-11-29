@@ -1,14 +1,41 @@
-Hello,
+<AssignMessage name="AM-ListArtists">
+  <Set>
+    <StatusCode>200</StatusCode>
+    <Payload contentType="application/json">[{"id":"1","name":"Daft Punk"},{"id":"2","name":"Air"}]</Payload>
+  </Set>
+  <AssignTo createNew="false" type="response"/>
+</AssignMessage>
 
-Thank you for your support. We confirm that the API hub instance apihub-hprd is now provisioned with CMEK and active on our host project prj-ocp-apim-hprd-apihub-y7h (europe-west9).
+<AssignMessage name="AM-CreateArtist">
+  <Set>
+    <StatusCode>201</StatusCode>
+    <Payload contentType="application/json">{"id":"3","name":"New artist"}</Payload>
+  </Set>
+  <AssignTo createNew="false" type="response"/>
+</AssignMessage>
 
-However, when we attach our Apigee hybrid runtime project apigee-ocp-tech to this API hub, the project is attached but the plugin instance creation fails:
+<AssignMessage name="AM-ShowArtist">
+  <Set>
+    <StatusCode>200</StatusCode>
+    <Payload contentType="application/json">{"id":"1","name":"Daft Punk"}</Payload>
+  </Set>
+  <AssignTo createNew="false" type="response"/>
+</AssignMessage>
 
-Plugin: projects/prj-ocp-apim-hprd-apihub-y7h/locations/europe-west9/plugins/system-apigee-x-and-hybrid
-Instance: "Apigee X and Hybrid - apigee-ocp-tech"
-Error: "Failed to create plugin instance – an internal error has occurred" (same result on Retry)
-
-Could you please investigate this error? Screenshots attached.
-
-Thank you,
- ZIANE
+<Flows>
+  <Flow name="listArtists">
+    <Condition>(proxy.pathsuffix MatchesPath "/artists") and (request.verb = "GET")</Condition>
+    <Request/>
+    <Response><Step><Name>AM-ListArtists</Name></Step></Response>
+  </Flow>
+  <Flow name="createArtist">
+    <Condition>(proxy.pathsuffix MatchesPath "/artists") and (request.verb = "POST")</Condition>
+    <Request/>
+    <Response><Step><Name>AM-CreateArtist</Name></Step></Response>
+  </Flow>
+  <Flow name="showArtistByUsername">
+    <Condition>(proxy.pathsuffix MatchesPath "/artists/*") and (request.verb = "GET")</Condition>
+    <Request/>
+    <Response><Step><Name>AM-ShowArtist</Name></Step></Response>
+  </Flow>
+</Flows>
