@@ -1,1 +1,68 @@
+contractEncryptionSecret:
+  name: apigee-encryption-keys-org
+  key: contractEncryptionKey
+defaults:
+  org:
+    kmsEncryptionSecret:
+      name: apigee-encryption-keys-org
+      key: kmsEncryptionKey
+    kvmEncryptionSecret:
+      name: apigee-encryption-keys-org
+      key: kvmEncryptionKey
+    contractEncryptionSecret:
+      name: apigee-encryption-keys-org
+      key: contractEncryptionKey
+axHashSalt:
+  secretRef:
+    name: apigee-encryption-keys-org
+    key: axHashSalt
 
+
+
+
+
+# ✅ APRÈS
+defaults:
+  org:
+    kmsEncryptionSecret:
+      name: apigee-encryption-keys-org
+      key: kmsEncryptionKey
+    kvmEncryptionSecret:
+      name: apigee-encryption-keys-org
+      key: kvmEncryptionKey
+  env:
+    kmsEncryptionSecret:
+      name: apigee-encryption-keys-env
+      key: kmsEncryptionKey
+    kvmEncryptionSecret:
+      name: apigee-encryption-keys-env
+      key: kvmEncryptionKey
+    cacheEncryptionSecret:
+      name: apigee-encryption-keys-env
+      key: cacheEncryptionKey
+
+
+
+
+ ✅ APRÈS
+valkey:
+  auth:
+    secret: apigee-valkey-auth
+  image:
+    url: "private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-valkey"
+    tag: "1.17.4"
+    pullPolicy: Always
+  replicaCount:
+  resources: ...
+  envoy:
+    image:
+      url: "private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-envoy"
+    ...
+
+
+
+
+cassandra:
+  auth:
+    image: ...
+    secret: apigee-cassandra-creds
