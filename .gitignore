@@ -1,1 +1,25 @@
 
+envs:
+  - name: "dev"
+    cacheEncryptionSecret:
+      name: apigee-encryption-keys-env
+      key: cacheEncryptionKey
+    kvmEncryptionSecret:
+      name: apigee-encryption-keys-env
+      key: kvmEncryptionKey
+    serviceAccountSecretRefs:
+      synchronizer: "apigee-sa-synchronizer"
+      runtime: "apigee-sa-watcher"
+    components:
+      runtime:
+        topologySpreadConstraints:
+          enabled: true
+          disableHostnameConstraint: false
+          disableZoneConstraint: false
+          zoneRequiredForScheduling: false
+      synchronizer:
+        topologySpreadConstraints:
+          enabled: true
+          disableHostnameConstraint: false
+          disableZoneConstraint: false
+          zoneRequiredForScheduling: false
