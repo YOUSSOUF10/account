@@ -1,2 +1,1 @@
 
-Apigee Hybrid 1.17 qual (preprod) est opérationnel. Runtime, synchronizer et MART tournent, les proxies se déploient correctement. L'ensemble est piloté par ArgoCD avec isolation par environnement, encryption keys via Vault et scaling multi-zones. L'exposition est en place via Traefik Ingress (L7), la migration vers le L4 (NLB) se fera après livraison de la feature par SaaS Enabler. Côté debug/trace, c'est bloqué par un timeout réseau vers le Pub/Sub Google (gRPC) — une ouverture proxy est nécessaire.
