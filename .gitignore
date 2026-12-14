@@ -1,7 +1,9 @@
+Voici un point sur la prod Apigee Hybrid 1.17.
 
-Thank you, noted. We will add httpProxy.useForRuntimeManagement: true and confirm envs[].managementCallsSkipProxy is not set to true on dev.
+En attendant la livraison de l'infra prod, la préparation côté GCP peut déjà commencer : création de l'organisation, des environnements et des comptes de service.
 
-We are currently experiencing an issue with our Git repository access. As we deploy through ArgoCD, we need to wait for it to be resolved before we can apply and test the change. We will update the case (78714640) with the results as soon as we have tested.
+Pour la partie configuration et déploiement (values, secrets, ArgoCD), j'attends la reprise de GitLab prévue mercredi. Je vais accompagner Thomas sur la partie déploiement runtime.
 
-Best regards,
-Youssouf
+Côté exposition, on part sur du L7 via Traefik dans un premier temps, le L4 (NLB) n'étant pas encore disponible — la livraison par le SaaS Enabler est prévue en janvier.
+
+Sur la preprod, j'ai un sujet debug/trace en cours de correction — un paramètre proxy manquant identifié avec le support Google (case 78714640). Le correctif sera appliqué dès la reprise de GitLab et intégré directement dans la config prod.
