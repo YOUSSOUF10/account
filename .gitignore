@@ -1,1 +1,11 @@
+oc exec -it $(oc get pod -l app=apigee-runtime -n apigee-ap88257-qual-dae18131 -o jsonpath='{.items[0].metadata.name}') \
+  -n apigee-ap88257-qual-dae18131 -c apigee-runtime -- curl -v --proxy http://vip-svc-server-prx.fr.net.intra:8080 --connect-timeout 10 https://europe-west9-sub.googleapis.com:443
 
+
+
+oc exec -it $(oc get pod -l app=apigee-synchronizer -n apigee-ap88257-qual-dae18131 -o jsonpath='{.items[0].metadata.name}') \
+  -n apigee-ap88257-qual-dae18131 -c apigee-synchronizer -- curl -v --proxy http://vip-svc-server-prx.fr.net.intra:8080 --connect-timeout 10 https://europe-west9-sub.googleapis.com:443
+
+
+oc exec -it $(oc get pod -l app=apigee-synchronizer -n apigee-ap88257-qual-dae18131 -o jsonpath='{.items[0].metadata.name}') \
+  -n apigee-ap88257-qual-dae18131 -c apigee-synchronizer -- curl -v --proxy http://vip-svc-server-prx.fr.net.intra:8080 --connect-timeout 10 https://europe-west9-pubsub.googleapis.com:443
