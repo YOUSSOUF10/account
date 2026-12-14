@@ -1,35 +1,6 @@
-Product: Apigee Hybrid
-Version: 1.17.6
-Platform: Red Hat OpenShift (ROKS) on IBM Cloud
-Region: europe-west9
-Organization: apigee-ocp-qual-intra
-Environment: dev
-Data residency: EU (France) — control plane endpoint: https://fr-apigee.googleapis.com
-Contract provider: https://fr-apigee.googleapis.com
-Pub/Sub endpoint: europe-west9-pubsub.googleapis.com / europe-west9-sub.googleapis.com
+Thank you for the quick response. We already had the httpProxy block configured at the org level but were indeed missing useForRuntimeManagement: true.
 
-Issue:
-Debug/trace sessions start but capture no transactions. The runtime component fails to connect to europe-west9-pubsub.googleapis.com:443 via gRPC. Logs show ConnectTimeoutException: connection timed out after 30000 ms from PubSubDispatcher.
+We will add this parameter and test. I'll get back to you if the issue persists.
 
-Configuration:
-
-tracePubSubEnabled: true is set via newDataPipeline.debugSession
-httpProxy is configured at org level (corporate proxy, mandatory — no direct internet access)
-Proxy is functional: manual curl --proxy <proxy_ip>:8080 https://europe-west9-pubsub.googleapis.com:443 returns HTTP 200 CONNECT + 404 from Pub/Sub (expected for non-gRPC GET)
-
-Root cause analysis:
-
-The Apigee operator automatically injects GRPC_PROXY_EXP=<proxy>:8080 into the synchronizer pod (confirmed via env inspection). The synchronizer works correctly.
-The operator does NOT inject GRPC_PROXY_EXP into the runtime pod, despite the runtime requiring gRPC connectivity to Pub/Sub for debug/trace.
-We attempted adding GRPC_PROXY_EXP, https_proxy, http_proxy manually via runtime.envVars in Helm values. The runtime Java process (gRPC-Java/Netty) does not appear to use these environment variables for its Pub/Sub gRPC connections.
-DNS resolution of the proxy FQDN fails inside pods (NXDOMAIN). We tested with the proxy IP directly — same timeout, confirming the runtime ignores the proxy env vars.
-
-Expected behavior:
-The operator should inject proxy configuration into the runtime pod for gRPC Pub/Sub connections, similar to what it does for the synchronizer.
-
-Questions:
-
-Is there a supported method to configure the gRPC proxy for the runtime component (JVM system properties, configOverride, other)?
-Is the missing GRPC_PROXY_EXP injection for the runtime a known issue in 1.17.6?
-
-Severity: P3 — debug/trace is non-functional on this environment. Proxy deployment and API traffic work correctly.
+Best regards,
+Youssouf
