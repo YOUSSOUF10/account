@@ -1,6 +1,1 @@
-Thank you for the quick response. We already had the httpProxy block configured at the org level but were indeed missing useForRuntimeManagement: true.
 
-We will add this parameter and test. I'll get back to you if the issue persists.
-
-Best regards,
-Youssouf
