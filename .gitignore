@@ -1,1 +1,7 @@
 
+Thank you, noted. We will add httpProxy.useForRuntimeManagement: true and confirm envs[].managementCallsSkipProxy is not set to true on dev.
+
+We are currently experiencing an issue with our Git repository access. As we deploy through ArgoCD, we need to wait for it to be resolved before we can apply and test the change. We will update the case (78714640) with the results as soon as we have tested.
+
+Best regards,
+Youssouf
