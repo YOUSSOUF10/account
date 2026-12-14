@@ -1,1 +1,12 @@
 
+mais toutes les variables d'environnement liées au proxy :
+
+bash
+oc exec -it $(oc get pod -l app=apigee-runtime -n apigee-ap88257-qual-dae18131 -o jsonpath='{.items[0].metadata.name}') \
+  -n apigee-ap88257-qual-dae18131 -c apigee-runtime -- env | grep -i -E "proxy|http_|https_|no_proxy"
+
+Et aussi vérifie dans un pod synchronizer (qui lui fonctionne) pour comparer :
+
+bash
+oc exec -it $(oc get pod -l app=apigee-synchronizer -n apigee-ap88257-qual-dae18131 -o jsonpath='{.items[0].metadata.name}') \
+  -n apigee-ap88257-qual-dae18131 -c apigee-synchronizer -- env | grep -i -E "proxy|http_|
