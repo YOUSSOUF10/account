@@ -1,1 +1,110 @@
 
+# ============================================================
+# Manifests pour exposition L4 (NLB direct) en qual
+# Env group: test-group | Env: test
+# Hostname: apigee-ap88257-qual-dae18131-test.data.cloud.net.intra
+# A appliquer manuellement avec : oc apply -f all-manifests-l4-qual.yaml
+# En attendant GitLab / ArgoCD
+#
+# IMPORTANT: Ajouter ce hostname dans l'env group test-group cote GCP
+# ============================================================
+
+# --- 1. Certificate cert-manager ---
+# Génère le Secret TLS pour l'Ingress Gateway Apigee (L4 direct)
+# Le dnsNames contient le hostname externe pour un TLS clean de bout en bout
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: apigee-ap88257-qual-dae18131-test
+  namespace: apigee-ap88257-qual-dae18131
+  labels:
+    app.kubernetes.io/component: test-frontend
+    app.kubernetes.io/instance: apigee-ap88257-qual-dae18131
+    app.kubernetes.io/name: apigee-ap88257-qual-dae18131
+spec:
+  secretTemplate:
+    labels:
+      app.kubernetes.io/component: test-frontend
+      app.kubernetes.io/instance: apigee-ap88257-qual-dae18131
+      app.kubernetes.io/name: apigee-ap88257-qual-dae18131
+  secretName: apigee-ap88257-qual-dae18131-test-crt
+  duration: 4320h    # 180d
+  renewBefore: 2160h # 90d
+  subject:
+    organizationalUnits:
+      - ap88257
+    organizations:
+      - bnpp
+    countries:
+      - fr
+  dnsNames:
+    - "apigee-ap88257-qual-dae18131-test.data.cloud.net.intra"
+    - "localhost"
+  ipAddresses:
+    - "127.0.0.1"
+    - "::1"
+  usages:
+    - server auth
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 4096
+  issuerRef:
+    name: vault-default-pki
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+# --- 2. ApigeeRouteConfig (virtualhost) ---
+# Env group: test-group
+# Référence le nouveau Secret TLS avec le bon hostname
+apiVersion: apigee.cloud.google.com/v1alpha1
+kind: ApigeeRouteConfig
+metadata:
+  name: apigee-ocp-qual-intra-test-group
+  namespace: apigee-ap88257-qual-dae18131
+spec:
+  selector:
+    app: apigee-ingressgateway
+    ingress_name: apigee-ingress
+  requestTimeout: 300
+  tls:
+    mode: SIMPLE
+    secretNameRef: apigee-ap88257-qual-dae18131-test-crt
+    minProtocolVersion: TLSv1_2
+---
+# --- 3. Service LoadBalancer L4 ---
+# F5 NLB TCP passthrough port 443 → Apigee Ingress Gateway port 8443
+# Le TLS est géré directement par l'Ingress Gateway Apigee
+# external-dns crée automatiquement l'enregistrement DNS
+apiVersion: v1
+kind: Service
+metadata:
+  name: apigee-ap88257-qual-dae18131-test-lb
+  namespace: apigee-ap88257-qual-dae18131
+  annotations:
+    # Mandatory annotations pour datalab/f5
+    bnp/entity: AP88257
+    bnp/tier-app: PAD
+    bnp/vipclass: f5
+    bnp/smarttenant: "DATALAB"
+    # DNS automatique via External DNS
+    external-dns.alpha.kubernetes.io/hostname: apigee-ap88257-qual-dae18131-test.data.cloud.net.intra
+  labels:
+    app.kubernetes.io/component: test-frontend
+    app.kubernetes.io/instance: apigee-ap88257-qual-dae18131
+    app.kubernetes.io/name: apigee-ap88257-qual-dae18131
+spec:
+  type: LoadBalancer
+  loadBalancerClass: datalab/f5
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8443
+      protocol: TCP
+  selector:
+    app: apigee-ingressgateway
+    ingress_name: apigee-ingress
+
+
+
+    sslSecret: "apigee-ap88257-qual-dae18131-test-crt"
