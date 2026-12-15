@@ -1,9 +1,1 @@
-curl -vk --resolve \
-  apigee-ap88257-qual-dae18131-test.apigee-ap88257-qual-dae18131.svc.cluster.local:443:198.18.20.172 \
-  https://apigee-ap88257-qual-dae18131-test.apigee-ap88257-qual-dae18131.svc.cluster.local:443
 
-
-
-kubectl run test-egress -n apigee-ap88257-qual-dae18131 --rm -i --tty \
-  --image=private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6 \
-  --overrides='{"spec":{"imagePullSecrets":[{"name":"image-pull-secret"}],"securityContext":{"runAsNonRoot":true,"runAsUser":1000,"runAsGroup":1000,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"test-egress","image":"private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6","command":["/bin/sh","-c","curl -vk --resolve apigee-ap88257-qual-dae18131-test.apigee-ap88257-qual-dae18131.svc.cluster.local:443:198.18.20.172 https://apigee-ap88257-qual-dae18131-test.apigee-ap88257-qual-dae18131.svc.cluster.local:443"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
