@@ -1,1 +1,170 @@
 
+# Exposition L4 - test-group (qual)
+# Service LoadBalancer F5 + Certificate EverTrust Horizon
+
+# --- Service LoadBalancer ---
+serviceMulti:
+  enabled: true
+  loadBalancerClass: ap91807/network-load-balancer
+  annotations:
+    bnp/appcode: AP88257
+    bnp/business-unit: APIGEE
+    bnp/entity: AP88257
+    bnp/smarttenant: APIGEE
+    bnp/tier-app: A
+    dns.ap43591.bnp/cname: "apigee-ap88257-qual-dae18131-test.data.cloud.net.intra"
+
+nlbGroup: ""
+
+ingress:
+  enabled: false
+
+service:
+  port: 443
+
+# --- Certificate EverTrust Horizon ---
+certificate:
+  enabled: true
+  commonName: apigee-ap88257-qual-dae18131-test.data.cloud.net.intra
+  secretName: apigee-ap88257-qual-dae18131-test-crt
+  dnsNames:
+    - "apigee-ap88257-qual-dae18131-test.data.cloud.net.intra"
+  issuerRef:
+    name: datalab-cloud-echonet-issuer
+    group: horizon.evertrust.io
+    kind: ClusterIssuer
+  duration: 8760h0m0s
+  renewBefore: 4380h0m0s
+  usages:
+    - digital signature
+    - key encipherment
+
+
+
+
+
+{{- if .Values.serviceMulti.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: apigee-ingressgateway-multi
+  annotations:
+    {{- with .Values.serviceMulti.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    loadbalancers.ap43591.bnp/service-group: {{ .Values.nlbGroup | default "" | quote }}
+spec:
+  type: LoadBalancer
+  loadBalancerClass: {{ .Values.serviceMulti.loadBalancerClass }}
+  ports:
+    - name: https
+      port: {{ .Values.service.port }}
+      targetPort: https
+      protocol: TCP
+  selector:
+    app: apigee-ingressgateway
+    ingress_name: apigee-ingressgateway
+{{- end }}
+
+
+
+{{- if .Values.certificate.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.certificate.secretName }}
+spec:
+  commonName: {{ .Values.certificate.commonName }}
+  secretName: {{ .Values.certificate.secretName }}
+  issuerRef:
+    name: {{ .Values.certificate.issuerRef.name }}
+    group: {{ .Values.certificate.issuerRef.group }}
+    kind: {{ .Values.certificate.issuerRef.kind }}
+  dnsNames:
+    {{- toYaml .Values.certificate.dnsNames | nindent 4 }}
+  duration: {{ .Values.certificate.duration }}
+  renewBefore: {{ .Values.certificate.renewBefore }}
+  usages:
+    {{- toYaml .Values.certificate.usages | nindent 4 }}
+{{- end }}
+
+
+
+# Exposition L4 NLB - Apigee Ingress Gateway
+
+## Architecture
+
+```
+Client (VPN BNP)
+    |
+    v
+DNS CNAME (apigee-ap88257-qual-dae18131-test.data.cloud.net.intra)
+    |
+    v
+F5 NLB (L4 TCP passthrough) ── loadBalancerClass: ap91807/network-load-balancer
+    |
+    v
+Service LoadBalancer (port 443 -> targetPort 8443)
+    |
+    v
+Apigee Ingress Gateway (TLS termination, SNI routing)
+    |
+    v
+Env Group (test-group) -> Proxy API -> Target
+```
+
+## Composants deployes
+
+### 1. Service LoadBalancer
+- **Chart** : `apigee-service-lb`
+- **Template** : `templates/service.yaml`
+- **Type** : `LoadBalancer` avec `loadBalancerClass: ap91807/network-load-balancer`
+- **DNS** : annotation `dns.ap43591.bnp/cname` pour creation automatique du CNAME
+- **Selector** : `app: apigee-ingressgateway, ingress_name: apigee-ingressgateway`
+- **Port** : 443 -> 8443 (TCP passthrough, pas de TLS termination cote LB)
+
+### 2. Certificate (cert-manager)
+- **Template** : `templates/certificate.yaml`
+- **Issuer** : `datalab-cloud-echonet-issuer` (EverTrust Horizon, group `horizon.evertrust.io`)
+- **Type** : ClusterIssuer
+- **SAN/dnsNames** : hostname externe `.data.cloud.net.intra`
+- **Duree** : 1 an (8760h), renouvellement a 6 mois (4380h)
+- **Secret** : utilise par l'ApigeeRouteConfig via `sslSecret`
+
+## Structure ArgoCD
+
+```
+ApplicationSet: apigee-cluster1-groupenv-test-appset
+├── env-test          (wave 16) -> apigee-env
+├── virtualhost-test  (wave 17) -> apigee-virtualhost
+└── exposure-test     (wave 18) -> apigee-service-lb
+```
+
+### Values
+```
+values/qual/exposure/test-group/values-common.yaml
+```
+
+## Prerequis GCP
+
+1. **Env Group** : `test-group` doit contenir le hostname externe
+   `apigee-ap88257-qual-dae18131-test.data.cloud.net.intra`
+2. **ApigeeRouteConfig** : `sslSecret` doit pointer vers
+   le Secret genere par le Certificate (`apigee-ap88257-qual-dae18131-test-crt`)
+3. **Proxy API** : au moins un proxy deploye sur le test env avec un basepath
+
+## Test de validation
+
+Depuis le navigateur (VPN BNP) :
+```
+https://apigee-ap88257-qual-dae18131-test.data.cloud.net.intra/health
+```
+
+Depuis un pod dans le cluster :
+```bash
+curl -vk --noproxy '*' --resolve \
+  apigee-ap88257-qual-dae18131-test.data.cloud.net.intra:443:<EXTERNAL-IP> \
+  https://apigee-ap88257-qual-dae18131-test.data.cloud.net.intra:443/health
+```
+
+Resultat attendu : 200 OK avec reponse du proxy API.
