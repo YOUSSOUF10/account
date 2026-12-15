@@ -1,1 +1,2 @@
 
+oc patch apigeerouteconfig apigee-ocp-qual-intra-test-group -n apigee-ap88257-qual-dae18131 --type merge -p '{"spec":{"tls":{"secretNameRef":"apigee-ap88257-qual-dae18131-test-crt"}}}'
