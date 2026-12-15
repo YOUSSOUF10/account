@@ -1,6 +1,3 @@
-
-oc exec -it -n apigee-ap88257-qual-dae18131 \
-  $(oc get pods -n apigee-ap88257-qual-dae18131 -l app=apigee-ingressgateway -o jsonpath='{.items[0].metadata.name}') \
-  -- curl -vk https://apigee-ap88257-qual-dae18131-test-lb:443
-
-curl -vk --noproxy '*' https://<IP_NOEUD>:30180
+kubectl run test-egress -n apigee-ap88257-qual-dae18131 --rm -i --tty \
+  --image=private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:latest \
+  --overrides='{"spec":{"imagePullSecrets":[{"name":"image-pull-secret"}],"securityContext":{"runAsNonRoot":true,"runAsUser":1000,"runAsGroup":1000,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"test-egress","image":"private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:latest","command":["/bin/sh","-c","curl -vk https://apigee-ap88257-qual-dae18131-test-lb:443"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
