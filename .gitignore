@@ -1,1 +1,1 @@
-oc patch apigeeorganization <nom-du-cr> -n apigee-ap88257-qual-dae18131 --type merge -p '{"spec":{"httpForwardProxy":{"useForRuntimeManagement":true}}}'
+
