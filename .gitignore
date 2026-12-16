@@ -1,1 +1,31 @@
 
+#!/bin/bash
+# Génération des secrets Apigee Hybrid pour un environnement
+# Usage: ./generate-secrets.sh
+
+echo "=== Cassandra (datastore) ==="
+echo "default:       $(openssl rand -base64 18)"
+echo "admin:         $(openssl rand -base64 18)"
+echo "ddl:           $(openssl rand -base64 18)"
+echo "dml:           $(openssl rand -base64 18)"
+echo "jmx:           $(openssl rand -base64 18)"
+echo "jolokia:       $(openssl rand -base64 18)"
+
+echo ""
+echo "=== Valkey ==="
+echo "admin:         $(openssl rand -base64 18)"
+
+echo ""
+echo "=== Org (encryption keys) ==="
+echo "contractEncryptionKey: $(openssl rand -base64 32)"
+echo "kmsEncryptionKey:      $(openssl rand -base64 32)"
+echo "kvmEncryptionKey:      $(openssl rand -base64 32)"
+echo "axHashSalt:            $(openssl rand -base64 32)"
+echo "salt:                  <copie de axHashSalt>"
+
+echo ""
+echo "=== Env (encryption keys) ==="
+echo "cacheEncryptionKey:    $(openssl rand -base64 32)"
+echo "kmsEncryptionKey:      $(openssl rand -base64 32)"
+echo "kvmEncryptionKey:      $(openssl rand -base64 32)"
+echo "envEncryptionKey:      $(openssl rand -base64 32)"
