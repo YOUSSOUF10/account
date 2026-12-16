@@ -1,1 +1,9 @@
 
+Root cause: The runtime couldn't reach europe-west9-pubsub.googleapis.com due to our corporate proxy. The httpProxy block was configured at org level but without useForRuntimeManagement: true.
+
+Fix applied: Added useForRuntimeManagement: true in the httpProxy section of the apigee-env chart values. After restarting the runtime pods, debug sessions are now working correctly.
+
+Note: We initially tried to set this flag at the apigee-org level (as per the documentation), but the organization.yaml template in the apigee-org chart does not map useForRuntimeManagement to the ApigeeOrganization CR. It only works through the apigee-env chart. You may want to update the documentation or the org chart template accordingly.
+
+Best regards,
+Youssouf
