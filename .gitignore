@@ -1,11 +1,1 @@
-
-Test validé en qual — L'exposition L4 directe (Service LoadBalancer F5 → Apigee Ingress Gateway) fonctionne de bout en bout :
-
-Certificat TLS délivré par cert-manager via EverTrust Horizon (datalab-cloud-echonet-issuer)
-Accès confirmé depuis le navigateur via VPN sur https://apigee-ap88257-qual-dae18131-test.data.cloud.net.intra/health
-
-📦 Chart ArgoCD prêt — Le chart Helm apigee-service-lb (Service LB + Certificate) est préparé avec les values qual. Les modifications sont prêtes, en attente du retour de service GitLab CI pour push + sync ArgoCD.
-
-🚀 Prod — La solution est prête pour être déployée en production (même chart, values adaptées : namespace, hostname, annotations).
-
-📅 Feature janvier (L4 multi-cluster) — L'architecture est en place, les adaptations se limitent aux annotations du Service LB (nlbGroup, CNAME) — pas de changement structurel.
+oc patch apigeeorganization <nom-du-cr> -n apigee-ap88257-qual-dae18131 --type merge -p '{"spec":{"httpForwardProxy":{"useForRuntimeManagement":true}}}'
