@@ -1,1 +1,15 @@
-
+#!/usr/bin/env bash
+# Usage : ./scripts/tf-init.sh <kms|apigee-x|apihub> <hprd|prd> [-migrate-state|-reconfigure]
+set -euo pipefail
+STACK=$1; ENV=$2; MODE=${3:--reconfigure}
+: "${GITLAB_PROJECT_ID:?}" "${TF_HTTP_USERNAME:?}" "${TF_HTTP_PASSWORD:?}"
+GITLAB_URL=${GITLAB_URL:-https://}
+BASE="$GITLAB_URL/api/v4/projects/$GITLAB_PROJECT_ID/terraform/state/${STACK}-${ENV}"
+cd "$(dirname "$0")/../$STACK"
+terraform init "$MODE" \
+  -backend-config="address=$BASE" \
+  -backend-config="lock_address=$BASE/lock" \
+  -backend-config="unlock_address=$BASE/lock" \
+  -backend-config="lock_method=POST" \
+  -backend-config="unlock_method=DELETE" \
+  -backend-config="retry_wait_min=5"
