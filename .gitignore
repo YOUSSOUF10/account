@@ -1,1 +1,15 @@
 
+#	Action	Statut
+1	Livraison cluster ROKS prod	✅ Fait
+2	Images Apigee poussées vers ICR prod	✅ Fait
+3	Secrets Vault prod créés (encryption keys org + env)	✅ Fait
+4	Worker pool validé — provisionnement en cours	✅ Fait
+5	Root app ArgoCD créée	✅ Fait
+6	Déploiement CRDs Apigee	✅ Fait
+7	Configuration token GitLab dans ArgoCD prod	🔴 En attente
+8	Déploiement Operator	🔵 En cours
+9	Déploiement Datastore (Cassandra)	⬜ À faire
+10	Déploiement Telemetry + Redis	⬜ À faire
+11	Déploiement Org + Ingress + Env	⬜ À faire
+12	Configuration GCP (sync authorization, proxy runtime)	⬜ À faire
+13	Validation fonctionnelle	⬜ À faire
