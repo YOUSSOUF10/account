@@ -1,15 +1,3 @@
-
-#	Action	Statut
-1	Livraison cluster ROKS prod	✅ Fait
-2	Images Apigee poussées vers ICR prod	✅ Fait
-3	Secrets Vault prod créés (encryption keys org + env)	✅ Fait
-4	Worker pool validé — provisionnement en cours	✅ Fait
-5	Root app ArgoCD créée	✅ Fait
-6	Déploiement CRDs Apigee	✅ Fait
-7	Configuration token GitLab dans ArgoCD prod	🔴 En attente
-8	Déploiement Operator	🔵 En cours
-9	Déploiement Datastore (Cassandra)	⬜ À faire
-10	Déploiement Telemetry + Redis	⬜ À faire
-11	Déploiement Org + Ingress + Env	⬜ À faire
-12	Configuration GCP (sync authorization, proxy runtime)	⬜ À faire
-13	Validation fonctionnelle	⬜ À faire
+kubectl run test-ingress -n apigee-ap88257-prod-fa55e435 --rm -i --tty \
+  --image=private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6 \
+  --overrides='{"spec":{"imagePullSecrets":[{"name":"image-pull-secret"}],"securityContext":{"runAsNonRoot":true,"runAsUser":1000,"runAsGroup":1000,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"test-ingress","image":"private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6","command":["/bin/sh","-c","curl -H '\''Host:apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra'\'' --resolve '\''apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra:443:198.18.17.195'\'' https://apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra:443/apim-healthcheck -k -v"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
