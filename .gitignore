@@ -1,1 +1,23 @@
+export GITLAB_PROJECT_ID=<id du projet>      # menu ⋮ → Copy project ID
+export TF_HTTP_USERNAME=h33926
+export TF_HTTP_PASSWORD=<token>              # scope api + rôle Maintainer
+gcloud auth application-default login        # si l'ADC a expiré
+clear
 
+
+mkdir -p ~/backup-tfstate
+for s in kms apigee-x apihub; do
+  cp $s/terraform.tfstate ~/backup-tfstate/$s-hprd.tfstate
+  ./scripts/tf-init.sh $s hprd -migrate-state      # répondre "yes"
+done
+
+
+for s in kms apigee-x apihub; do
+  (cd $s && terraform plan -var-file=envs/hprd.tfvars)   # doit afficher "No changes"
+done
+
+
+rm -f kms/terraform.tfstate* apigee-x/terraform.tfstate* apihub/terraform.tfstate*
+
+
+./scripts/tf-init.sh kms prd          # -reconfigure par défaut
