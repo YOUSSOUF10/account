@@ -1,3 +1,14 @@
-kubectl run test-ingress -n apigee-ap88257-prod-fa55e435 --rm -i --tty \
-  --image=private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6 \
-  --overrides='{"spec":{"imagePullSecrets":[{"name":"image-pull-secret"}],"securityContext":{"runAsNonRoot":true,"runAsUser":1000,"runAsGroup":1000,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"test-ingress","image":"private.fr2.icr.io/ap88257-hprd/apigee-release/hybrid/apigee-runtime:1.17.6","command":["/bin/sh","-c","curl -H '\''Host:apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra'\'' --resolve '\''apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra:443:198.18.17.195'\'' https://apigee-ap88257-prod-fa55e435-prod-intra.data.cloud.net.intra:443/apim-healthcheck -k -v"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
+gcloud projects describe prj-ocp-core-security-prd --format="value(projectId,projectNumber)"
+
+TOKEN=$(gcloud auth print-access-token)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "https://cloudkms.googleapis.com/v1/projects/prj-ocp-core-security-prd/locations/europe-west9/singleTenantHsmInstances" | jq '.singleTenantHsmInstances[].name'
+
+
+
+git add kms/envs/prd.tfvars apigee-x/envs/prd.tfvars apihub/envs/prd.tfvars
+git commit -m "tfvars prd"
+git push
+
+./scripts/tf-init.sh kms prd
+cd kms && terraform plan -var-file=envs/prd.tfvars
