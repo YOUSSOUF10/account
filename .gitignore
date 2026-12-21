@@ -1,14 +1,1 @@
-gcloud projects describe prj-ocp-core-security-prd --format="value(projectId,projectNumber)"
 
-TOKEN=$(gcloud auth print-access-token)
-curl -s -H "Authorization: Bearer $TOKEN" \
-  "https://cloudkms.googleapis.com/v1/projects/prj-ocp-core-security-prd/locations/europe-west9/singleTenantHsmInstances" | jq '.singleTenantHsmInstances[].name'
-
-
-
-git add kms/envs/prd.tfvars apigee-x/envs/prd.tfvars apihub/envs/prd.tfvars
-git commit -m "tfvars prd"
-git push
-
-./scripts/tf-init.sh kms prd
-cd kms && terraform plan -var-file=envs/prd.tfvars
