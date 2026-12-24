@@ -1,1 +1,14 @@
-manage_host_project_registration = true
+Hello Yashwant,
+
+Thank you for your help. The API hub instance apihub-prd has been successfully created with CMEK in prj-ocp-apim-prd-apihub-x1d (europe-west9). The Apigee X organization is working as expected.
+
+We then attached our Apigee Hybrid runtime project prj-ocp-apim-prd-apigee-intra:
+
+"Apigee X and Hybrid" plugin instance: created successfully.
+"Apigee API observations" plugin instance: created successfully.
+"API Gateway" plugin instance (system-api-gateway): failed with "an internal error has occurred".
+
+We saw the same error in our non-prod environment. We don't use Google Cloud API Gateway, so this is not blocking for us. Could you confirm whether this error can be safely ignored, or whether there is a root cause to fix on your side?
+
+Best regards,
+Youssouf
